@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proporzwahl — Rechenbeispiel Nationalrat</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --card-bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-muted: #6B6B6B;
+    --text-hint: #9A9A9A;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --surface: #F3F2EF;
+    --blue-bg: #E8F0FE;
+    --blue-text: #1A56DB;
+    --green-bg: #E6F4EA;
+    --green-text: #137333;
+    --purple-bg: #EDE9FE;
+    --purple-text: #5B21B6;
+    --purple-light: #F5F3FF;
+    --accent: #2563EB;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+  }
+
+  .step {
+    margin-bottom: 2.25rem;
+  }
+
+  .step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 2px solid var(--border-strong);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  td {
+    padding: 0.45rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  .formula-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    margin: 0.5rem 0;
+  }
+
+  .note {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0.5rem 0;
+    line-height: 1.6;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+  }
+
+  .pill-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .pill-green { background: var(--green-bg); color: var(--green-text); }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-muted { background: var(--surface); color: var(--text-hint); }
+
+  .result-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1rem;
+  }
+
+  .result-item {
+    text-align: center;
+    min-width: 72px;
+  }
+
+  .result-item .num-big {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .result-item .label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .lists-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .list-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .bold-row td { font-weight: 500; }
+
+  .desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 520px) {
+    .lists-grid { grid-template-columns: 1fr; }
+    body { padding: 1.5rem 1rem 3rem; }
+  }
+
+  @media print {
+    body { padding: 1rem; max-width: none; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Proporzwahl — Nationalrat</h1>
+<p class="subtitle">Rechenbeispiel: Kanton X, 10 Sitze, 100'000 Parteistimmen</p>
+
+<div class="step">
+  <div class="step-label">Schritt 1 — Parteistimmen auszählen</div>
+  <div class="card">
+    <table>
+      <tr><th>Partei</th><th class="num">Stimmen</th><th class="num">Anteil</th></tr>
+      <tr><td>SVP</td><td class="num">35'000</td><td class="num">35%</td></tr>
+      <tr><td>SP</td><td class="num">25'000</td><td class="num">25%</td></tr>
+      <tr><td>Mitte</td><td class="num">22'000</td><td class="num">22%</td></tr>
+      <tr><td>FDP</td><td class="num">18'000</td><td class="num">18%</td></tr>
+      <tr class="bold-row"><td>Total</td><td class="num">100'000</td><td class="num">100%</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-label">Schritt 2 — Sitze an Parteien verteilen</div>
+  <div class="formula-box">Wahlzahl = Stimmen total ÷ Sitze = 100'000 ÷ 10 = <strong>10'000</strong></div>
+  <div class="card" style="margin-top: 0.75rem;">
+    <table>
+      <tr><th>Partei</th><th class="num">Rechnung</th><th class="num">Sitze</th><th class="num">Rest</th></tr>
+      <tr><td>SVP</td><td class="num">35'000 ÷ 10'000 = 3.5</td><td class="num"><span class="pill pill-blue">3</span></td><td class="num">0.5</td></tr>
+      <tr><td>SP</td><td class="num">25'000 ÷ 10'000 = 2.5</td><td class="num"><span class="pill pill-blue">2</span></td><td class="num">0.5</td></tr>
+      <tr><td>Mitte</td><td class="num">22'000 ÷ 10'000 = 2.2</td><td class="num"><span class="pill pill-blue">2</span></td><td class="num">0.2</td></tr>
+      <tr><td>FDP</td><td class="num">18'000 ÷ 10'000 = 1.8</td><td class="num"><span class="pill pill-blue">1</span></td><td class="num">0.8</td></tr>
+      <tr class="bold-row"><td>Zwischentotal</td><td></td><td class="num">8</td><td></td></tr>
+    </table>
+  </div>
+  <p class="desc" style="margin-top: 0.75rem;">2 Restsitze offen — sie gehen an die Parteien mit den grössten Resten:</p>
+  <div class="card">
+    <table>
+      <tr><th>Rang</th><th>Partei</th><th class="num">Rest</th><th class="num">Restsitz?</th></tr>
+      <tr><td>1.</td><td>FDP</td><td class="num">0.8</td><td class="num"><span class="pill pill-green">ja</span></td></tr>
+      <tr><td>2.</td><td>SVP</td><td class="num">0.5</td><td class="num"><span class="pill pill-green">ja</span></td></tr>
+      <tr><td>3.</td><td>SP</td><td class="num">0.5</td><td class="num">nein</td></tr>
+      <tr><td>4.</td><td>Mitte</td><td class="num">0.2</td><td class="num">nein</td></tr>
+    </table>
+  </div>
+  <div class="note">SVP und SP haben denselben Rest (0.5). Bei Gleichstand entscheidet die höhere absolute Stimmenzahl: SVP (35'000) geht vor SP (25'000).</div>
+</div>
+
+<div class="step">
+  <div class="step-label">Ergebnis — Sitzverteilung nach Partei</div>
+  <div class="result-bar">
+    <div class="result-item"><div class="num-big">4</div><div class="label">SVP</div></div>
+    <div class="result-item"><div class="num-big">2</div><div class="label">SP</div></div>
+    <div class="result-item"><div class="num-big">2</div><div class="label">Mitte</div></div>
+    <div class="result-item"><div class="num-big">2</div><div class="label">FDP</div></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-label">Schritt 3 — Kandidierende auf die Sitze verteilen</div>
+  <p class="desc">Innerhalb jeder Parteiliste erhalten die Kandidierenden mit den meisten persönlichen Stimmen die Sitze.</p>
+  <div class="lists-grid">
+    <div class="card">
+      <div class="list-title">SVP-Liste (4 Sitze)</div>
+      <table>
+        <tr><th>Kandidat:in</th><th class="num">Stimmen</th><th></th></tr>
+        <tr><td>Müller Hans</td><td class="num">8'200</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Keller Anna</td><td class="num">7'100</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Brunner Peter</td><td class="num">5'900</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Schmid Laura</td><td class="num">4'800</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Weber Thomas</td><td class="num">4'500</td><td class="num"><span class="badge badge-muted">nicht gew.</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="list-title">FDP-Liste (2 Sitze)</div>
+      <table>
+        <tr><th>Kandidat:in</th><th class="num">Stimmen</th><th></th></tr>
+        <tr><td>Gerber Marc</td><td class="num">6'100</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Lang Susi</td><td class="num">4'200</td><td class="num"><span class="badge badge-green">gewählt</span></td></tr>
+        <tr><td>Frei Beat</td><td class="num">3'800</td><td class="num"><span class="badge badge-muted">nicht gew.</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note">Beachte: Weber (SVP) hat mit 4'500 Stimmen mehr als Lang (FDP, 4'200) — und wird trotzdem nicht gewählt, weil die SVP nur 4 Sitze hat und er auf Rang 5 seiner Liste steht. Lang hingegen ist auf ihrer FDP-Liste auf Rang 2 von 2. Beim Proporz zählt der Listenplatz nach persönlichen Stimmen, nicht der Vergleich über die Listen hinweg.</div>
+</div>
+
+</body>
+</html>
